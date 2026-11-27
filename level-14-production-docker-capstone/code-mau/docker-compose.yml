@@ -1,0 +1,49 @@
+# File Docker Compose điều phối PostgreSQL 16 (có healthcheck) và ứng dụng Spring Boot 3.x
+
+services:
+  # Dịch vụ cơ sở dữ liệu PostgreSQL 16 bản Alpine nhẹ
+  postgres:
+    image: postgres:16-alpine
+    container_name: spring-capstone-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ungdung_db}
+      POSTGRES_USER: ${POSTGRES_USER:-app_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_env}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Lưu dữ liệu bền vững vào named volume tránh mất dữ liệu khi dừng container
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Kiểm tra PostgreSQL đã thực sự sẵn sàng nhận kết nối SQL
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app_user} -d ${POSTGRES_DB:-ungdung_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Dịch vụ Backend Spring Boot 3.x đóng gói từ Multi-stage Dockerfile
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spring-capstone-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      # Chỉ khởi chạy ứng dụng sau khi PostgreSQL báo trạng thái healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ungdung_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-app_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_env}
+      JWT_SECRET: ${JWT_SECRET:-replace-with-at-least-256-bit-secret-key-in-env-file}
+      # Giới hạn Heap JVM theo tỷ lệ RAM cấp cho container
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
+
+# Khai báo named volume lưu dữ liệu PostgreSQL
+volumes:
+  postgres_data:

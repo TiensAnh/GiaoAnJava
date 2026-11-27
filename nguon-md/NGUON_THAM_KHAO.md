@@ -52,3 +52,35 @@ Tài liệu này tổng hợp toàn bộ nguồn chính thống và uy tín dùn
 - **Level 5 (Functional & Modern Java 21):** `dev.java/learn/lambdas/`, `dev.java/learn/api/streams/`, `dev.java/learn/pattern-matching-for-switch/`, OpenJDK JEP 440 & 441
 - **Level 6 (I/O & NIO.2):** `dev.java/learn/java-io/`, `baeldung.com/java-nio-2-file-api`, `baeldung.com/java-serialization`
 - **Level 7 (Concurrency, Virtual Threads & JVM):** `dev.java/learn/new-features/virtual-threads/`, OpenJDK JEP 444, `docs.oracle.com/en/java/javase/21/gctuning/`, `baeldung.com/java-completablefuture`
+
+---
+
+## 4. Nguồn Chính Thống Cho Giai Đoạn Spring Boot 3.x (Level 8 → Level 14)
+
+- **Lộ trình tổng thể Spring Boot:** https://roadmap.sh/spring-boot
+- **Level 8 (Maven, Git, PostgreSQL, JDBC, HTTP):**
+  - Apache Maven Guides: https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html
+  - Git Documentation: https://git-scm.com/doc
+  - PostgreSQL Official Docs (Queries, Indexes, MVCC/Transactions): https://www.postgresql.org/docs/current/
+  - Java SE 21 JDBC (`java.sql`): https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/module-summary.html
+  - MDN Web Docs — HTTP: https://developer.mozilla.org/en-US/docs/Web/HTTP
+- **Level 9 (Spring Core, Boot 3, Profiles, AOP, Virtual Threads):**
+  - Spring Framework Core (IoC & AOP): https://docs.spring.io/spring-framework/reference/core/beans.html
+  - Spring Boot Externalized Config, Profiles & Logging: https://docs.spring.io/spring-boot/reference/features/external-config.html
+- **Level 10 (REST API, Validation, ProblemDetail, OpenAPI):**
+  - Spring Web MVC & Error Responses (RFC 7807): https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+  - Springdoc OpenAPI 3 (Swagger UI cho Boot 3): https://springdoc.org/
+- **Level 11 (Spring Data JPA, Transaction & Flyway):**
+  - Spring Data JPA Reference: https://docs.spring.io/spring-data/jpa/reference/
+  - Spring Declarative Transaction (`@Transactional`): https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+  - Flyway Migrations & Spring Boot Flyway: https://documentation.red-gate.com/fd/migrations-184127470.html
+- **Level 12 (Spring Security 6 & JWT):**
+  - Spring Security Servlet Architecture, Authorization, Method Security & CORS: https://docs.spring.io/spring-security/reference/servlet/architecture.html
+- **Level 13 (Testing, Testcontainers, Caching, Async & Scheduling):**
+  - JUnit 5 User Guide: https://junit.org/junit5/docs/current/user-guide/
+  - Spring Boot Testing & Testcontainers (`@ServiceConnection`): https://docs.spring.io/spring-boot/reference/testing/testcontainers.html
+  - Spring Cache & Scheduling: https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- **Level 14 (Actuator, Docker, Docker Compose & Spring Cloud):**
+  - Spring Boot Actuator Endpoints: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+  - Docker Multi-stage Builds & Compose Startup Order: https://docs.docker.com/build/building/multi-stage/
+  - Spring Cloud (Gateway, Config, Eureka, OpenFeign): https://spring.io/projects/spring-cloud

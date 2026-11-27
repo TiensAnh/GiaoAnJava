@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- File pom.xml mẫu Level 8: Cấu hình dự án Maven chuẩn Java 21 kèm PostgreSQL JDBC Driver -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Tọa độ định danh dự án (GAV) và định dạng đóng gói -->
+    <groupId>vn.hocjava</groupId>
+    <artifactId>cau-noi-backend-jdbc</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <!-- Thiết lập phiên bản Java 21 và bảng mã UTF-8 thống nhất -->
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+    </properties>
+
+    <!-- Khai báo thư viện phụ thuộc theo đúng scope -->
+    <dependencies>
+        <!-- Driver PostgreSQL chỉ cần lúc chạy (runtime), code chỉ phụ thuộc java.sql.* -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Thư viện kiểm thử JUnit 5 chỉ dùng ở phạm vi test -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <!-- Cấu hình plugin biên dịch hỗ trợ Java 21 -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,52 @@
+# Cấu hình mẫu cho môi trường Production (application-prod.yml) của Spring Boot 3.x + Java 21
+
+server:
+  port: 8080
+  # Đợi các HTTP request đang xử lý hoàn tất trước khi tắt ứng dụng
+  shutdown: graceful
+  error:
+    # Tuyệt đối không trả stacktrace ra JSON phản hồi trên Production
+    include-stacktrace: never
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+  # Bật Virtual Threads của Java 21 cho Tomcat và tác vụ bất đồng bộ
+  threads:
+    virtual:
+      enabled: true
+
+  # Đọc thông tin kết nối PostgreSQL từ biến môi trường (chuẩn 12-Factor App)
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  # Bắt buộc Flyway quản lý schema và Hibernate chỉ kiểm chứng (validate)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+# Cấu hình Spring Boot Actuator chỉ mở các endpoint an toàn cần thiết
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# Cấu hình ứng dụng đọc khóa bí mật JWT từ biến môi trường
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-expiration-ms: 900000
+    refresh-expiration-ms: 604800000

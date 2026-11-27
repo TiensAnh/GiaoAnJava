@@ -1,0 +1,58 @@
+# File application.yml mẫu Level 9: Cấu hình Spring Boot 3.2+ (Java 21), Profiles, Virtual Threads và Logging.
+
+spring:
+  application:
+    name: ung-dung-spring-boot-level-09
+  # Chọn profile hoạt động mặc định; có thể ghi đè bằng --spring.profiles.active=prod hoặc biến môi trường.
+  profiles:
+    active: dev
+  # Bật Virtual Threads của Java 21 cho các tác vụ nền và web server trên Spring Boot 3.2+.
+  threads:
+    virtual:
+      enabled: true
+  # Giữ ứng dụng sống khi các tác vụ chạy trên Virtual Threads (vốn là daemon threads).
+  main:
+    keep-alive: true
+
+# Cấu hình nghiệp vụ ánh xạ vào record ThongBaoProperties (@ConfigurationProperties).
+app:
+  thong-bao:
+    kenh-mac-dinh: EMAIL
+    so-lan-thu-lai-toi-da: 3
+    nguong-canh-bao-cham-ms: 150
+
+# Cấu hình mức log mặc định qua SLF4J/Logback.
+logging:
+  level:
+    root: INFO
+
+---
+# Khối cấu hình dành riêng cho môi trường phát triển (dev).
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+app:
+  thong-bao:
+    nguong-canh-bao-cham-ms: 100
+
+logging:
+  level:
+    vn.hocjava: DEBUG
+
+---
+# Khối cấu hình dành riêng cho môi trường vận hành thực tế (prod).
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+app:
+  thong-bao:
+    so-lan-thu-lai-toi-da: 5
+    nguong-canh-bao-cham-ms: 300
+
+logging:
+  level:
+    vn.hocjava: INFO
