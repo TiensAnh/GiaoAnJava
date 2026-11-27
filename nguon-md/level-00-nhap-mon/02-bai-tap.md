@@ -95,4 +95,4 @@ public class SuaLoiCode {
 ### Bài C3: Xử lý chuẩn UTF-8 cho tiếng Việt trên Windows
 - **Yêu cầu:** Viết chương trình `TiengVietChuan.java` in ra câu tiếng Việt có dấu đầy đủ (`Xin chào! Tôi đang học Java 21 LTS.`).
   1. Biên dịch với cờ `-encoding UTF-8`.
-  2. Cấu hình console Windows (ví dụ `chcp 65001` hoặc `-Dfile.encoding=UTF-8`) để chữ tiếng Việt hiển thị không bị lỗi font.
+  2. Cấu hình console PowerShell Windows (`chcp 65001`, `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`) và chạy kèm cờ `"-Dstdout.encoding=UTF-8"` (chuẩn Java 21) để chữ tiếng Việt hiển thị không bị lỗi dấu `?`.

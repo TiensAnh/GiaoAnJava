@@ -81,14 +81,45 @@ Giải thích từng thành phần:
   - `String[] args`: Mảng chứa các tham số dòng lệnh người dùng truyền vào khi chạy.
 - `System.out.println(...)`: In chuỗi ra màn hình console và tự xuống dòng.
   - `System.out.print(...)`: In nhưng **không** xuống dòng.
-  - `System.out.printf(...)`: In có định dạng (ví dụ `%s` cho chuỗi, `%d` cho số nguyên).
+  - `System.out.printf(...)`: In có định dạng theo kiểu "điền vào chỗ trống" (`%s` cho chuỗi, `%d` cho số nguyên, `%.2f` cho số thực 2 chữ số thập phân, `%n` để xuống dòng vì `printf` không tự xuống dòng):
+    ```java
+    String ten = "An";
+    int tuoi = 20;
+    System.out.printf("Ten: %s | Tuoi: %d%n", ten, tuoi);
+    ```
 - `;` (dấu chấm phẩy): Kết thúc một câu lệnh trong Java. Thiếu `;` sẽ gây lỗi biên dịch.
+
+### Ký tự đặc biệt trong chuỗi (Escape Sequences)
+Khi muốn in các ký tự đặc biệt bên trong dấu ngoặc kép `"..."`, dùng dấu gạch chéo ngược `\`:
+- `\n`: Xuống dòng mới
+- `\t`: Tạo khoảng trống Tab
+- `\"`: In dấu ngoặc kép `"`
+- `\\`: In một dấu gạch chéo ngược `\`
 
 ### Ghi chú (Comments) trong Java
 Máy tính bỏ qua comment, chỉ dùng cho con người đọc:
 - `// Ghi chú trên 1 dòng`
 - `/* Ghi chú trên nhiều dòng */`
 - `/** Ghi chú chuẩn Javadoc cho class/hàm */`
+
+### Đọc dữ liệu đầu vào cơ bản ở Level 0
+1. **Nhận tham số dòng lệnh (`String[] args`):** Khi chạy `java TenClass GiaTri1`, dữ liệu nằm trong mảng `args` bắt đầu từ vị trí `0` (`args[0]`). Luôn kiểm tra số lượng bằng `args.length` với câu lệnh điều kiện `if` trước khi truy cập để tránh lỗi:
+   ```java
+   if (args.length == 0) {
+       System.out.println("Chua truyen tham so");
+   } else {
+       System.out.println("Tham so dau tien: " + args[0]);
+   }
+   ```
+2. **Đọc từ bàn phím với `Scanner`:** Dùng lớp có sẵn `java.util.Scanner` để đọc từng dòng chữ người dùng gõ:
+   ```java
+   import java.util.Scanner; // Đặt ở đầu file, trước khai báo class
+
+   Scanner boDoc = new Scanner(System.in);
+   String hoTen = boDoc.nextLine(); // Đọc cả 1 dòng chữ
+   boDoc.close();                   // Đóng sau khi dùng xong
+   ```
+3. **Lấy thông tin phiên bản Java đang chạy:** `System.getProperty("java.version")`.
 
 ---
 
@@ -113,16 +144,22 @@ jshell> /list      // Xem các lệnh đã gõ
 jshell> /exit      // Thoát JShell
 ```
 
-### 6.2. Chạy trực tiếp 1 file nguồn (JEP 330 — từ Java 11+)
-Ngoài cách chuẩn 2 bước:
-```powershell
-javac -encoding UTF-8 TenFile.java
-java TenFile
-```
-Với file đơn giản không phụ thuộc file khác, Java cho phép chạy trực tiếp bằng 1 lệnh (JVM tự biên dịch trong bộ nhớ):
-```powershell
-java TenFile.java
-```
+### 6.2. Biên dịch tách thư mục (`-d`, `-cp`), JEP 330 và `javap`
+- **Cách chuẩn 2 bước (cùng thư mục):**
+  ```powershell
+  javac -encoding UTF-8 TenFile.java
+  java TenFile
+  ```
+- **Tách riêng thư mục mã nguồn (`src/`) và bytecode (`out/`):** Dùng cờ `-d` (destination) khi biên dịch và `-cp` (classpath — nơi JVM tìm file `.class`) khi chạy:
+  ```powershell
+  javac -encoding UTF-8 -d out src/TenFile.java
+  java -cp out TenFile
+  ```
+- **Chạy trực tiếp 1 file nguồn (JEP 330 — từ Java 11+):** JVM tự biên dịch trong bộ nhớ, không tạo file `.class`:
+  ```powershell
+  java TenFile.java
+  ```
+- **Xem cấu trúc Bytecode bằng `javap`:** Công cụ `javap -c TenFile` (hoặc `javap -c out/TenFile.class`) dịch ngược file `.class` để bạn quan sát các chỉ thị mà JVM thực sự thực thi.
 
 ---
 
@@ -132,7 +169,14 @@ java TenFile.java
 2. **`';' expected`**: Quên dấu chấm phẩy `;` ở cuối câu lệnh.
 3. **`Main method not found in class ...`**: Viết sai chữ ký hàm `main` (ví dụ thiếu `static`, thiếu `String[] args`, viết nhầm `Main` hoa).
 4. **`Error: Could not find or load main class ...`**: Đứng sai thư mục khi chạy lệnh `java` hoặc gõ thừa đuôi `.class` (đúng: `java BaiMau01_XinChao`, sai: `java BaiMau01_XinChao.class`).
-5. **Lỗi font tiếng Việt trên Windows**: Thêm `-encoding UTF-8` khi biên dịch bằng `javac`.
+5. **Lỗi font tiếng Việt thành dấu `?` trên PowerShell Windows (Java 21):**
+   - `-encoding UTF-8` ở `javac` chỉ giúp trình biên dịch **đọc đúng file nguồn**.
+   - Để **in đúng tiếng Việt ra cửa sổ PowerShell**, cần đồng bộ cả bảng mã console và luồng in `stdout` của Java 21:
+     ```powershell
+     chcp 65001
+     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+     java "-Dstdout.encoding=UTF-8" TenFile.java
+     ```
 
 ---
 

@@ -10,7 +10,7 @@
 - **`Runnable` vs `Callable<V>`:** `Runnable` không trả về giá trị và không ném Checked Exception; `Callable<V>` trả về kết quả `V` qua `Future<V>` và có thể ném Exception.
 - **2 Lỗi kinh điển trong đa luồng:**
   1. **Race Condition (Tranh chấp dữ liệu):** Nhiều luồng cùng đọc-sửa-ghi 1 biến (ví dụ `dem++`) cùng lúc làm mất cập nhật.
-     - *Cách khắc phục:* Dùng `synchronized`, `ReentrantLock`, các lớp nguyên tử (`AtomicInteger`, `AtomicLong`), hoặc cấu trúc an toàn luồng (`ConcurrentHashMap`, `CopyOnWriteArrayList`).
+     - *Cách khắc phục:* Dùng `synchronized`, `ReentrantLock`, các lớp nguyên tử (`AtomicInteger`, `AtomicLong`, `LongAdder` — tối ưu khi nhiều luồng cộng dồn liên tục), hoặc cấu trúc an toàn luồng (`ConcurrentHashMap`, `CopyOnWriteArrayList`, `BlockingQueue` như `ArrayBlockingQueue` với `put()`/`take()` cho mô hình Producer–Consumer).
   2. **Deadlock (Khóa chết):** Luồng A giữ khóa 1 chờ khóa 2, trong khi Luồng B giữ khóa 2 chờ khóa 1 → đứng hình vĩnh viễn.
      - *Cách phòng tránh:* Luôn khóa tài nguyên theo một thứ tự cố định, hoặc dùng `tryLock(timeout)` trên `ReentrantLock`.
 - **`volatile`:** Đảm bảo giá trị biến luôn được đọc/ghi thẳng lên bộ nhớ chính (tính *visibility*), nhưng **không** đảm bảo tính nguyên tử cho phép toán ghép như `dem++`.
@@ -20,12 +20,13 @@
 ## 2. `ExecutorService` & `CompletableFuture`
 
 Trong thực tế **không tự tạo `new Thread()` thủ công bừa bãi**, mà quản lý qua `ExecutorService` (từ Java 19+, `ExecutorService` cài `AutoCloseable` nên dùng được trực tiếp trong `try-with-resources`!):
-- `Executors.newFixedThreadPool(n)`: Nhóm `n` luồng cố định, phù hợp tác vụ nặng CPU (*CPU-bound*).
+- `Executors.newFixedThreadPool(n)`: Nhóm `n` luồng cố định, phù hợp tác vụ nặng CPU (*CPU-bound*). Gửi `Callable<V>` qua `pool.submit(...)` trả về `Future<V>`, gọi `future.get()` để nhận kết quả.
 - **`CompletableFuture<T>`:** Lập trình bất đồng bộ theo chuỗi không chặn luồng chính:
   - `supplyAsync(...)` → chạy bất đồng bộ có trả về kết quả.
-  - `thenApply(...)` / `thenCompose(...)` → biến đổi kết quả khi xong.
-  - `allOf(...)` → đợi nhiều tác vụ song song cùng hoàn tất.
+  - `thenApply(...)` / `thenCompose(...)` / `thenCombine(...)` → biến đổi hoặc gộp kết quả khi xong.
+  - `allOf(...)` → đợi nhiều tác vụ song song cùng hoàn tất; dùng `.join()` để chờ lấy kết quả cuối.
   - `exceptionally(...)` → xử lý lỗi gọn gàng trong chuỗi bất đồng bộ.
+- **Tạm dừng luồng & đo thời gian:** `Thread.sleep(Duration.ofMillis(...))` (Java 19+) và đo bằng `Instant.now()` + `Duration.between(...)` hoặc `System.nanoTime()`.
 
 ---
 
@@ -50,6 +51,7 @@ Trong thực tế **không tự tạo `new Thread()` thủ công bừa bãi**, m
 - **Heap (Dùng chung mọi Thread):** Lưu toàn bộ **Object** và mảng. Chia thành **Young Generation** (Eden, Survivor — nơi object mới sinh ra và chết nhanh) và **Old Generation** (object sống lâu). Đầy Heap → `OutOfMemoryError`.
 - **Garbage Collector (GC):** Tự động thu hồi các đối tượng không còn bất kỳ tham chiếu nào từ GC Roots. Mặc định trên Java 21 là **G1GC** (cân bằng thông lượng và độ trễ); khi cần độ trễ siêu thấp (< 1ms) có **Generational ZGC** (`-XX:+UseZGC -XX:+ZGenerational`).
 - **Memory Leak vẫn có thể xảy ra trong Java!** Ví dụ: một `static List` hoặc `Map` cứ `.add()` mãi mà không bao giờ xóa, hoặc quên đóng luồng/kết nối → GC không thể thu hồi vì vẫn còn tham chiếu.
+- **Quan sát & giới hạn Heap JVM:** Dùng `Runtime.getRuntime()` để đọc `maxMemory()`, `totalMemory()`, `freeMemory()` (đơn vị byte); truyền cờ `-Xmx128m` lúc chạy `java -Xmx128m ...` để giới hạn Heap tối đa là 128 MB.
 
 ---
 
@@ -57,7 +59,9 @@ Trong thực tế **không tự tạo `new Thread()` thủ công bừa bãi**, m
 
 Đây là cơ chế cốt lõi giúp Spring Boot (`@Service`, `@Autowired`), Jackson và JUnit (`@Test`) hoạt động:
 - **Custom Annotation:** Khai báo bằng `@interface`, kèm `@Retention(RetentionPolicy.RUNTIME)` (giữ lại lúc chạy để Reflection đọc được) và `@Target(ElementType.METHOD / FIELD / TYPE)`.
-- **Reflection (`java.lang.reflect`):** Cho phép kiểm tra thông tin Class, Field, Method, Annotation và gọi hàm động lúc chạy (`Class<?>`, `Method.invoke(...)`).
+- **Reflection (`java.lang.reflect`):** Cho phép kiểm tra thông tin Class, Field, Method, Annotation và tương tác động lúc chạy:
+  - Trên phương thức: `lop.getDeclaredMethods()`, `isAnnotationPresent(...)`, `getAnnotation(...)`, `method.invoke(obj)`.
+  - Trên thuộc tính: `lop.getDeclaredFields()`, `field.setAccessible(true)` (để đọc trường `private`), `field.get(obj)`.
 - **Nguyên tắc dùng:** Chỉ dùng Reflection ở tầng framework/thư viện hoặc công cụ nội bộ; tránh lạm dụng trong logic nghiệp vụ vì chậm hơn gọi trực tiếp và khó theo dõi lúc biên dịch.
 
 ---

@@ -8,12 +8,19 @@
 
 Generics cho phép tham số hóa kiểu dữ liệu (ví dụ `List<String>`, `KhoLuuTru<T>`) để bắt lỗi sai kiểu **ngay lúc biên dịch** thay vì bị lỗi `ClassCastException` lúc chạy.
 
-- **Generic Class & Generic Method:**
+- **Generic Class, Generic Interface & Generic Method:**
   ```java
   public class HopChua<T> {
       private T giaTri;
       public T layGiaTri() { return giaTri; }
   }
+
+  public interface KhoLuuTru<ID, T> {
+      void luu(ID id, T doiTuong);
+  }
+
+  // Generic Method: khai báo <T> ngay trước kiểu trả về
+  public static <T> void inPhanTuDau(List<T> ds) { ... }
   ```
 - **Bounded Type Parameters:** Ràng buộc kiểu dữ liệu (ví dụ `<T extends Number>` chỉ nhận các lớp số).
 - **Wildcards & Quy tắc PECS (*Producer Extends, Consumer Super*):**
@@ -40,6 +47,14 @@ Collections chia làm 2 nhánh độc lập: `Collection<E>` (tập hợp đơn)
 | **`Map`** | `HashMap` | Ánh xạ Key → Value, Key duy nhất, không giữ thứ tự | `put`/`get`: O(1) trung bình |
 | **`Map`** | `LinkedHashMap` | Giữ thứ tự chèn (hoặc thứ tự truy cập — dùng làm LRU Cache) | `put`/`get`: O(1) trung bình |
 | **`Map`** | `TreeMap` | Tự động sắp xếp theo Key | `put`/`get`: O(log n) |
+
+### 2.1. Các phương thức tiện ích cốt lõi của `Map`, `Deque` & `LinkedHashMap`
+- **`Map` hiện đại (Java 8+):**
+  - `map.getOrDefault(key, macDinh)`: Trả về giá trị của `key`, hoặc `macDinh` nếu chưa có.
+  - `map.merge(key, giaTriMoi, (cu, moi) -> ...)`: Thêm mới hoặc gộp vào giá trị cũ (rất gọn khi đếm tần suất).
+  - `map.computeIfAbsent(key, k -> new ArrayList<>())`: Nếu chưa có `key` thì tự tạo và gắn giá trị mới rồi trả về (rất gọn khi gom nhóm `Map<String, List<T>>`).
+- **`LinkedHashMap` mở rộng:** Constructor `new LinkedHashMap<>(capacity, 0.75f, true)` bật chế độ `accessOrder = true` (sắp xếp theo thứ tự truy cập gần nhất), kết hợp ghi đè `removeEldestEntry(Map.Entry<K, V> eldest)` để tự động loại bỏ phần tử cũ nhất khi vượt sức chứa.
+- **`ArrayDeque` & `PriorityQueue`:** Dùng `push`/`pop`/`peek` cho Stack (LIFO), `offer`/`poll`/`peek` cho Queue (FIFO / Priority). `PriorityQueue` có thể nhận `Comparator` ở constructor để định nghĩa tiêu chí ưu tiên.
 
 ---
 

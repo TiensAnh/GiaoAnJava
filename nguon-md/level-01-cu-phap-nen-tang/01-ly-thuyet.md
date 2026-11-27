@@ -75,6 +75,7 @@ Gồm `String`, Mảng (`int[]`), và mọi `class` / `interface`. Biến tham c
   - `||` (OR): Nếu vế trái `true`, Java **không chạy** vế phải.
   - `!` (NOT): Phủ định.
 - **Gán kết hợp:** `+=`, `-=`, `*=`, `/=`, `%=`.
+- **Toán tử 3 ngôi (`dieuKien ? giaTriDung : giaTriSai`):** Cách viết gọn cho `if-else` đơn giản khi trả về 1 giá trị (ví dụ `int max = (a > b) ? a : b;`). Không lồng nhiều toán tử 3 ngôi vào nhau vì khó đọc.
 
 ---
 
@@ -177,8 +178,10 @@ Các tiện ích hay dùng trong `java.util.Arrays`:
 - Chuỗi literal (ví dụ `"Java"`) được JVM lưu dùng chung trong **String Pool** để tiết kiệm bộ nhớ.
 - **QUY TẮC VÀNG:** Luôn so sánh nội dung chuỗi bằng `.equals()` hoặc `.equalsIgnoreCase()`, **tuyệt đối không dùng `==`** (vì `==` chỉ so sánh địa chỉ tham chiếu).
 
-### 9.2. Các hàm `String` cần thuộc lòng
-`length()`, `charAt(i)`, `substring(start, end)`, `trim()` / `strip()`, `toLowerCase()`, `toUpperCase()`, `contains(...)`, `startsWith(...)`, `endsWith(...)`, `replace(...)`, `split(...)`, `isBlank()`.
+### 9.2. Các hàm `String` & `Character` cần thuộc lòng
+- **`String`:** `length()`, `charAt(i)`, `substring(start, end)`, `trim()` / `strip()`, `toLowerCase()`, `toUpperCase()`, `contains(...)`, `startsWith(...)`, `endsWith(...)`, `replace(...)`, `split(...)`, `isBlank()`.
+- **`Character` (kiểm tra & đổi kiểu từng ký tự `char`):** `Character.isUpperCase(c)`, `Character.isLowerCase(c)`, `Character.isDigit(c)`, `Character.isWhitespace(c)`, `Character.toUpperCase(c)`, `Character.toLowerCase(c)`.
+- **Đọc 1 ký tự từ `Scanner`:** `char kyTu = boDoc.nextLine().charAt(0);`.
 
 ### 9.3. Text Blocks (Java 15+)
 Viết chuỗi nhiều dòng sạch sẽ bằng 3 dấu nháy kép `"""`:

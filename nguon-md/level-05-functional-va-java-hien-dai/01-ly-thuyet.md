@@ -17,6 +17,7 @@
 | `Supplier<T>` | `get()` | `()` → `T` | Cung cấp / khởi tạo giá trị (lazy) |
 
 - **Lambda Expression:** Cách viết ngắn gọn cho Functional Interface: `(thamSo) -> bieuThuc`. Biến cục bộ bên ngoài được dùng trong Lambda phải là `final` hoặc **effectively final** (không bị gán lại giá trị).
+- **Ghép nhiều `Predicate`:** `Predicate<T>` có sẵn các phương thức mặc định `.and(...)`, `.or(...)`, `.negate()` để kết hợp nhiều điều kiện lọc động thành một điều kiện duy nhất.
 - **Method References (`::`):** Rút gọn Lambda khi chỉ gọi lại 1 hàm có sẵn (ví dụ `String::toUpperCase`, `System.out::println`, `SanPham::gia`).
 
 ---
@@ -47,8 +48,9 @@ Stream là đường ống (*pipeline*) xử lý chuỗi dữ liệu mà **khôn
 - `map`: Biến đổi **1 → 1** (ví dụ `DonHang` → `String maDon`).
 - `flatMap`: Biến đổi **1 → nhiều rồi làm phẳng** (ví dụ `List<DonHang>` mà mỗi đơn chứa `List<MatHang>` → làm phẳng thành 1 `Stream<MatHang>` duy nhất).
 
-### 3.3. `Collectors` mạnh nhất trong thực tế
-- `Collectors.groupingBy(...)`: Nhóm dữ liệu giống `GROUP BY` trong SQL.
+### 3.3. `reduce()` và các `Collectors` mạnh nhất trong thực tế
+- `reduce(giaTriKhoiDau, (tichLuy, phanTu) -> ...)`: Gộp toàn bộ phần tử Stream thành 1 giá trị duy nhất (ví dụ tính tổng `BigDecimal`: `reduce(BigDecimal.ZERO, BigDecimal::add)`).
+- `Collectors.groupingBy(...)`: Nhóm dữ liệu giống `GROUP BY` trong SQL (có thể truyền thêm collector cấp 2 như `Collectors.averagingDouble(...)`, `Collectors.counting()`, `Collectors.reducing(...)`).
 - `Collectors.partitioningBy(...)`: Chia làm đúng 2 nhóm `true` / `false`.
 - `Collectors.joining(", ")`: Nối chuỗi sạch sẽ.
 - `Collectors.summarizingDouble(...)`: Lấy cùng lúc `count`, `sum`, `min`, `max`, `average`.

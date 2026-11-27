@@ -63,6 +63,20 @@
 | **Constructor** | Có (dùng cho lớp con gọi `super()`) | Không có |
 | **Phương thức** | Có cả phương thức `abstract` lẫn đã cài đặt sẵn | Phương thức mặc định là `public abstract`; từ Java 8+ có thêm `default` và `static` method; Java 9+ có `private` helper method |
 
+Ví dụ cú pháp `default` method trong `interface` (cung cấp hành vi mặc định, lớp cài đặt có thể dùng luôn hoặc `@Override`):
+```java
+public interface CoTheBay {
+    void bay();
+    default String layMoTaBay() {
+        return "Doi tuong nay co kha nang bay";
+    }
+}
+```
+
+### 4.1. Hai nguyên lý thiết kế SOLID cơ bản (SRP & OCP)
+- **SRP (Single Responsibility Principle — Đơn trách nhiệm):** Mỗi class chỉ nên đảm nhận **1 trách nhiệm duy nhất** (ví dụ: tách lớp dữ liệu `SinhVien` khỏi lớp nghiệp vụ `QuanLySinhVien` và lớp giao diện `Main`).
+- **OCP (Open/Closed Principle — Đóng với sửa đổi, mở với mở rộng):** Thiết kế dựa trên `interface` / `abstract class` sao cho khi cần thêm hành vi mới, bạn chỉ cần **tạo class mới cài đặt interface** mà không phải sửa lại code tính toán cũ.
+
 ---
 
 ## 5. Từ Khóa `static`, `final` và Nested Classes
@@ -72,7 +86,14 @@
   - Trên biến: chỉ gán giá trị 1 lần (hằng số).
   - Trên phương thức: cấm lớp con `@Override`.
   - Trên class: cấm kế thừa (ví dụ `String` là `final class`).
-- **Nested Classes:** Gồm `static nested class` (phổ biến nhất, hay dùng làm Builder) và `inner class` (gắn với một đối tượng lớp ngoài).
+- **Nested Classes:** Gồm `static nested class` (phổ biến nhất, không cần đối tượng lớp ngoài để khởi tạo, hay dùng thiết kế Builder Pattern) và `inner class` (gắn với một đối tượng lớp ngoài):
+  ```java
+  public class LopNgoai {
+      public static class LopLongTinh {
+          // Khởi tạo từ bên ngoài: new LopNgoai.LopLongTinh()
+      }
+  }
+  ```
 
 ---
 

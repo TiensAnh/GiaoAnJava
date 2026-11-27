@@ -24,12 +24,13 @@ Từ Java 7 đến Java 21, luôn ưu tiên `Path` và lớp tiện ích `Files`
   ```
 - **Các hàm `Files` hay dùng nhất (Java 11–21):**
   - `Files.createDirectories(duongDan.getParent())`: Tạo thư mục cha nếu chưa tồn tại.
-  - `Files.writeString(path, noiDung, StandardCharsets.UTF_8)`: Ghi chuỗi vào file.
+  - `Files.writeString(path, noiDung, StandardCharsets.UTF_8, ...)`: Ghi chuỗi vào file (truyền thêm `StandardOpenOption.CREATE, StandardOpenOption.APPEND` nếu muốn ghi nối tiếp không ghi đè).
   - `Files.readString(path, StandardCharsets.UTF_8)`: Đọc nhanh toàn bộ file nhỏ thành `String`.
   - `Files.readAllLines(path, StandardCharsets.UTF_8)`: Đọc file nhỏ thành `List<String>`.
   - `Files.lines(path, StandardCharsets.UTF_8)`: **Đọc dạng `Stream<String>` lười (lazy)** từng dòng một — xử lý được file log hàng GB mà không tràn bộ nhớ (bắt buộc bọc trong `try-with-resources`!).
-  - `Files.copy(...)`, `Files.move(...)`, `Files.deleteIfExists(...)`, `Files.exists(...)`.
-  - `Files.walk(thuMuc)`: Duyệt đệ quy toàn bộ cây thư mục (bọc trong `try-with-resources`).
+  - `Files.copy(..., StandardCopyOption.REPLACE_EXISTING)`, `Files.move(...)`, `Files.deleteIfExists(...)`, `Files.exists(...)`, `Files.size(path)`, `Files.isRegularFile(path)`.
+  - `Files.list(thuMuc)` (liệt kê 1 cấp) và `Files.walk(thuMuc)` (duyệt đệ quy toàn bộ cây thư mục — đều phải bọc trong `try-with-resources`).
+- **Nén file chuẩn Java (`java.util.zip`):** Dùng `ZipOutputStream` bọc quanh `Files.newOutputStream(fileZip)`, với mỗi file cần nén thì gọi `putNextEntry(new ZipEntry(tenTuongDoi))`, ghi dữ liệu byte vào rồi `closeEntry()`.
 
 ---
 
